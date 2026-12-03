@@ -37,6 +37,18 @@
 namespace ORB_SLAM3
 {
 
+// Drops a queued keyframe that will never be mapped. It is marked bad (culled) and its GPU
+// mirror released as ~KeyFrame would, but the object itself is kept, as for every culled
+// keyframe: tracking and the Python bindings (python/nitroslam.cc) may still hold pointers
+// to it.
+static void RetireQueuedKeyFrame(KeyFrame* pKF)
+{
+    pKF->SetBadFlag();
+    if (MappingKernelController::is_active || LoopClosingKernelController::is_active)
+        CudaKeyFrameAllocator::destroy(pKF);
+}
+
+
 // Total correspondences returned by the triangulation search, CPU vs GPU path.
 // Both run on the local mapping thread, so no locking needed.
 static unsigned long g_triMatchesCPU = 0, g_triCallsCPU = 0;
@@ -1557,7 +1569,7 @@ void LocalMapping::Release()
     mbStopped = false;
     mbStopRequested = false;
     for(list<KeyFrame*>::iterator lit = mlNewKeyFrames.begin(), lend=mlNewKeyFrames.end(); lit!=lend; lit++)
-        delete *lit;
+        RetireQueuedKeyFrame(*lit);
     mlNewKeyFrames.clear();
 
     cout << "Local Mapping RELEASE" << endl;
@@ -2301,8 +2313,7 @@ void LocalMapping::InitializeIMU(float priorG, float priorA, bool bFIBA)
 
     for(list<KeyFrame*>::iterator lit = mlNewKeyFrames.begin(), lend=mlNewKeyFrames.end(); lit!=lend; lit++)
     {
-        (*lit)->SetBadFlag();
-        delete *lit;
+        RetireQueuedKeyFrame(*lit);
     }
     mlNewKeyFrames.clear();
 
@@ -2374,8 +2385,7 @@ void LocalMapping::ScaleRefinement()
 
     for(list<KeyFrame*>::iterator lit = mlNewKeyFrames.begin(), lend=mlNewKeyFrames.end(); lit!=lend; lit++)
     {
-        (*lit)->SetBadFlag();
-        delete *lit;
+        RetireQueuedKeyFrame(*lit);
     }
     mlNewKeyFrames.clear();
 

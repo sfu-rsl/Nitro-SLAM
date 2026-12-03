@@ -83,6 +83,9 @@ namespace ORB_SLAM3 {
         bool rgb() {return bRGB_;}
         bool needToResize() {return bNeedToResize1_;}
         bool needToRectify() {return bNeedToRectify_;}
+        // Rotation from the unrectified left camera to the rectified one that is tracked
+        // (identity when no rectification is needed): T_w_left = T_w_rectified * T_r1_u1.
+        Sophus::SE3f Tr1u1() {return Tr1u1_;}
 
         float noiseGyro() {return noiseGyro_;}
         float noiseAcc() {return noiseAcc_;}
@@ -183,6 +186,7 @@ namespace ORB_SLAM3 {
          */
         cv::Mat M1l_, M2l_;
         cv::Mat M1r_, M2r_;
+        Sophus::SE3f Tr1u1_;
 
         /*
          * Inertial stuff

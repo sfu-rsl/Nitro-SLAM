@@ -193,6 +193,13 @@ public:
 
     float GetImageScale();
 
+    // Internals, for language bindings (python/nitroslam.cc). Settings is null for
+    // old-format (non "File.version: 1.0") settings files.
+    Atlas* GetAtlas() { return mpAtlas; }
+    Tracking* GetTracker() { return mpTracker; }
+    LoopClosing* GetLoopCloser() { return mpLoopCloser; }
+    Settings* GetSettings() { return settings_; }
+
 #ifdef REGISTER_TIMES
     void InsertRectTime(double& time);
     void InsertResizeTime(double& time);

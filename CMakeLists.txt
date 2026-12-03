@@ -303,6 +303,20 @@ OpenMP::OpenMP_CXX
 graphite
 )
 
+# Python bindings (python/nitroslam.cc), written to lib/ next to the library. Needs pybind11
+# in the Python found (pip install pybind11). Build just them with --target nitroslam.
+option(BUILD_PYTHON_BINDINGS "Build the nitroslam Python module" OFF)
+if(BUILD_PYTHON_BINDINGS)
+  find_package(Python COMPONENTS Interpreter Development.Module REQUIRED)
+  execute_process(COMMAND ${Python_EXECUTABLE} -m pybind11 --cmakedir
+                  OUTPUT_VARIABLE pybind11_DIR OUTPUT_STRIP_TRAILING_WHITESPACE)
+  find_package(pybind11 CONFIG REQUIRED)
+  pybind11_add_module(nitroslam python/nitroslam.cc)
+  target_link_libraries(nitroslam PRIVATE ${PROJECT_NAME})
+  target_compile_definitions(nitroslam PRIVATE NITROSLAM_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+  set_target_properties(nitroslam PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/lib)
+endif()
+
 # If RealSense SDK is found the library is added and its examples compiled
 if(realsense2_FOUND)
     include_directories(${PROJECT_NAME}

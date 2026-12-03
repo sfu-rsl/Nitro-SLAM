@@ -20,6 +20,7 @@
 #ifndef LOOPCLOSING_H
 #define LOOPCLOSING_H
 
+#include <atomic>
 #include "KeyFrame.h"
 #include "LocalMapping.h"
 #include "Atlas.h"
@@ -68,6 +69,12 @@ public:
 
     // This function will run in a separate thread
     void RunGlobalBundleAdjustment(Map* pActiveMap, unsigned long nLoopKF);
+
+    // How many loop corrections, map merges and global BAs have been applied to the maps so
+    // far, each counted once its corrected poses are in place (read by python/nitroslam.cc).
+    std::atomic<int> mnLoopCorrectionsApplied{0};
+    std::atomic<int> mnMergesApplied{0};
+    std::atomic<int> mnGlobalBAsApplied{0};
 
     bool isRunningGBA(){
         unique_lock<std::mutex> lock(mMutexGBA);

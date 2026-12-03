@@ -335,6 +335,12 @@ protected:
     double mTimeStampLost;
     double time_recently_lost;
 
+public:
+    // Without an IMU: how long (s) relocalization is tried after tracking is lost before a new
+    // map is started (ORB-SLAM3's 3 s)
+    double mTimeRelocalization = 3.0;
+protected:
+
     unsigned int mnFirstFrameId;
     unsigned int mnInitialFrameId;
     unsigned int mnLastInitFrameId;

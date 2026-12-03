@@ -229,6 +229,7 @@ void LoopClosing::Run()
                             MergeLocal2();
                         else
                             MergeLocal();
+                        mnMergesApplied++;
 #ifdef REGISTER_LOOP_CLOSING_STATS
                         std::chrono::steady_clock::time_point time_EndMerge_ = std::chrono::steady_clock::now();
                         double timeMerge_ = std::chrono::duration_cast<std::chrono::duration<double,std::milli> >(time_EndMerge_ - time_StartMerge_).count();
@@ -1697,6 +1698,7 @@ void LoopClosing::CorrectLoop()
 #endif
 
     mpAtlas->InformNewBigChange();
+    mnLoopCorrectionsApplied++;
 
     // Add loop edge
     mpLoopMatchedKF->AddLoopEdge(mpCurrentKF);
@@ -3076,6 +3078,7 @@ void LoopClosing::RunGlobalBundleAdjustment(Map* pActiveMap, unsigned long nLoop
 
             pActiveMap->InformNewBigChange();
             pActiveMap->IncreaseChangeIndex();
+            mnGlobalBAsApplied++;
 
             // TODO Check this update
             // mpTracker->UpdateFrameIMU(1.0f, mpTracker->GetLastKeyFrame()->GetImuBias(), mpTracker->GetLastKeyFrame());

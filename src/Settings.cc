@@ -517,12 +517,13 @@ namespace ORB_SLAM3 {
         //Update bf
         bf_ = b_ * P1.at<double>(0,0);
 
+        Eigen::Matrix3f eigenR_r1_u1;
+        cv::cv2eigen(R_r1_u1,eigenR_r1_u1);
+        Tr1u1_ = Sophus::SE3f(eigenR_r1_u1,Eigen::Vector3f::Zero());
+
         //Update relative pose between camera 1 and IMU if necessary
         if(sensor_ == System::IMU_STEREO){
-            Eigen::Matrix3f eigenR_r1_u1;
-            cv::cv2eigen(R_r1_u1,eigenR_r1_u1);
-            Sophus::SE3f T_r1_u1(eigenR_r1_u1,Eigen::Vector3f::Zero());
-            Tbc_ = Tbc_ * T_r1_u1.inverse();
+            Tbc_ = Tbc_ * Tr1u1_.inverse();
         }
     }
 
