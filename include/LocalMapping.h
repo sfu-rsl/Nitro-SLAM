@@ -94,6 +94,11 @@ public:
     unsigned int mIdxInit;
     unsigned int mnKFs;
     double mFirstTs;
+
+    // Stereo or RGB-D with an IMU: the keyframes and seconds a map needs before the IMU is
+    // initialized (ORB-SLAM3's 10 and 1 s). Until then, tracking has no IMU to fall back on.
+    int mnImuInitMinKFs = 10;
+    float mImuInitMinTime = 1.0f;
     int mnMatchesInliers;
 
     // For debugging (erase in normal mode)

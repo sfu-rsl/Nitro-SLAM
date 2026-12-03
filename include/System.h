@@ -198,6 +198,7 @@ public:
     Atlas* GetAtlas() { return mpAtlas; }
     Tracking* GetTracker() { return mpTracker; }
     LoopClosing* GetLoopCloser() { return mpLoopCloser; }
+    LocalMapping* GetLocalMapper() { return mpLocalMapper; }
     Settings* GetSettings() { return settings_; }
 
 #ifdef REGISTER_TIMES

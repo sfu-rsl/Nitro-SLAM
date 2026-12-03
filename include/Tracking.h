@@ -339,6 +339,15 @@ public:
     // Without an IMU: how long (s) relocalization is tried after tracking is lost before a new
     // map is started (ORB-SLAM3's 3 s)
     double mTimeRelocalization = 3.0;
+    int GetMatchesInliers() const {return mnMatchesInliers;}
+    // With an IMU: when tracking is lost, ORB-SLAM3 carries the pose with the IMU and tries to
+    // track the local map again (RECENTLY_LOST), but only once the map's second inertial BA
+    // has run (15 s after it started); before that, it resets the map. If set, it does so as
+    // soon as the IMU is initialized (about 2 s in), and only resets before that.
+    bool mbImuBridgeBeforeBA2 = false;
+    // With an IMU: how long (s) the IMU carries the pose before a new map is started
+    double GetImuLostTimeout() const {return time_recently_lost;}
+    void SetImuLostTimeout(double s) {time_recently_lost = s;}
 protected:
 
     unsigned int mnFirstFrameId;

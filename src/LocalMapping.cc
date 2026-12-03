@@ -2079,8 +2079,8 @@ void LocalMapping::InitializeIMU(float priorG, float priorA, bool bFIBA)
     }
     else
     {
-        minTime = 1.0;
-        nMinKF = 10;
+        minTime = mImuInitMinTime;
+        nMinKF = mnImuInitMinKFs;
     }
 
 

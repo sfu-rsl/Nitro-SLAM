@@ -52,6 +52,13 @@ slam.shutdown()
   their poses are in place. Culled keyframes are posed through their spanning-tree parents.
 - `relocalization_timeout` (s): without an IMU, how long relocalization is tried after tracking
   is lost before a new map is started (ORB-SLAM3's hardcoded 3 s, now `Tracking::mTimeRelocalization`).
+- With an IMU, `imu_bridge` (default `False`, ORB-SLAM3's behaviour) carries the pose with the IMU
+  when tracking is lost as soon as the IMU is initialized, instead of resetting the map until its
+  second inertial BA, 15 s in (`Tracking::mbImuBridgeBeforeBA2`). `imu_lost_timeout` (s, default 5)
+  is how long the IMU carries it before a new map is started, and `imu_init_keyframes` /
+  `imu_init_time` (10, 1 s) what a stereo map needs before the IMU initializes
+  (`LocalMapping::mnImuInitMinKFs`, `mImuInitMinTime`).
+- `frame_stats()`: the last frame's ORB keypoints, stereo matches and local-map inliers.
 - `tracked_camera()` gives the camera ORB-SLAM3 tracks (`tracked_points()`'s pixels are in it): its
   parameters, whether it is fisheye, and for pinhole stereo the `cv2.remap` maps that rectify a
   raw left image.

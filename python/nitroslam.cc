@@ -332,6 +332,31 @@ public:
         return out;
     }
 
+    // The last frame tracked: its ORB keypoints, how many have a stereo depth, and how many
+    // matched map points survived the local map's pose optimization (tracking fails below 15
+    // with an IMU, 30 without).
+    py::dict frame_stats() {
+        Tracking* t = system_->GetTracker();
+        const ORB_SLAM3::Frame& f = t->mCurrentFrame;
+        int stereo = 0;
+        for (float d : f.mvDepth) stereo += d > 0;
+        py::dict out;
+        out["keypoints"] = f.N;
+        out["stereo"] = stereo;
+        out["inliers"] = t->GetMatchesInliers();
+        return out;
+    }
+
+    bool imu_bridge() { return system_->GetTracker()->mbImuBridgeBeforeBA2; }
+    void set_imu_bridge(bool b) { system_->GetTracker()->mbImuBridgeBeforeBA2 = b; }
+    double imu_lost_timeout() { return system_->GetTracker()->GetImuLostTimeout(); }
+    void set_imu_lost_timeout(double s) { system_->GetTracker()->SetImuLostTimeout(s); }
+
+    int imu_init_keyframes() { return system_->GetLocalMapper()->mnImuInitMinKFs; }
+    void set_imu_init_keyframes(int n) { system_->GetLocalMapper()->mnImuInitMinKFs = n; }
+    float imu_init_time() { return system_->GetLocalMapper()->mImuInitMinTime; }
+    void set_imu_init_time(float s) { system_->GetLocalMapper()->mImuInitMinTime = s; }
+
     double relocalization_timeout() { return system_->GetTracker()->mTimeRelocalization; }
     void set_relocalization_timeout(double s) { system_->GetTracker()->mTimeRelocalization = s; }
 
@@ -438,6 +463,19 @@ PYBIND11_MODULE(nitroslam, m) {
                       &PySystem::set_relocalization_timeout,
                       "Without an IMU: seconds relocalization is tried after tracking is lost before a new "
                       "map is started (ORB-SLAM3's default 3).")
+        .def("frame_stats", &PySystem::frame_stats)
+        .def_property("imu_bridge", &PySystem::imu_bridge, &PySystem::set_imu_bridge,
+                      "With an IMU: carry the pose with the IMU when tracking is lost as soon as the IMU is "
+                      "initialized, instead of resetting the map until its second inertial BA (15 s in), as "
+                      "ORB-SLAM3 does (the default, False).")
+        .def_property("imu_init_keyframes", &PySystem::imu_init_keyframes, &PySystem::set_imu_init_keyframes,
+                      "Stereo/RGB-D with an IMU: keyframes a map needs before the IMU initializes (ORB-SLAM3's 10).")
+        .def_property("imu_init_time", &PySystem::imu_init_time, &PySystem::set_imu_init_time,
+                      "Stereo/RGB-D with an IMU: seconds of keyframes a map needs before the IMU initializes "
+                      "(ORB-SLAM3's 1).")
+        .def_property("imu_lost_timeout", &PySystem::imu_lost_timeout, &PySystem::set_imu_lost_timeout,
+                      "With an IMU: seconds the IMU carries the pose after tracking is lost before a new map "
+                      "is started (ORB-SLAM3's default 5).")
         .def("keyframes", &PySystem::keyframes,
              "Every keyframe so far as arrays: id, frame_id, timestamp (s), T_w_c (N, 4, 4), culled, "
              "in_active_map. Culled keyframes are posed through their spanning-tree parents.")
