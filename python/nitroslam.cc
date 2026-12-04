@@ -344,6 +344,9 @@ public:
         out["keypoints"] = f.N;
         out["stereo"] = stereo;
         out["inliers"] = t->GetMatchesInliers();
+        const ORB_SLAM3::IMU::Bias& b = f.mImuBias;
+        out["gyro_bias"] = std::vector<float>{b.bwx, b.bwy, b.bwz};
+        out["accel_bias"] = std::vector<float>{b.bax, b.bay, b.baz};
         return out;
     }
 

@@ -58,10 +58,14 @@ slam.shutdown()
   is how long the IMU carries it before a new map is started, and `imu_init_keyframes` /
   `imu_init_time` (10, 1 s) what a stereo map needs before the IMU initializes
   (`LocalMapping::mnImuInitMinKFs`, `mImuInitMinTime`).
-- `frame_stats()`: the last frame's ORB keypoints, stereo matches and local-map inliers.
+- `frame_stats()`: the last frame's ORB keypoints, stereo matches, local-map inliers and IMU bias
+  estimates.
 - `tracked_camera()` gives the camera ORB-SLAM3 tracks (`tracked_points()`'s pixels are in it): its
   parameters, whether it is fisheye, and for pinhole stereo the `cv2.remap` maps that rectify a
   raw left image.
+- A keyframe that shares no map point with another (inserted from the IMU's pose while tracking is
+  lost, e.g. facing a blank wall) takes the keyframe before it as its spanning-tree parent.
+  ORB-SLAM3 left it without one, and culling it then crashed in `KeyFrame::SetBadFlag`.
 - Keyframes are never freed while the system runs. Local mapping used to delete the keyframes
   still queued when it was released or the IMU initialized; it now marks them bad instead
   (`RetireQueuedKeyFrame`), so pointers to them stay valid.

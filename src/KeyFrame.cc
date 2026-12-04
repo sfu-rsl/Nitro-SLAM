@@ -433,9 +433,21 @@ void KeyFrame::UpdateConnections(bool upParent)
         }
     }
 
-    // This should not happen
+    // No map point seen by another keyframe: with an IMU, a keyframe inserted while tracking is
+    // lost (from the IMU's pose), e.g. facing a blank wall. Without a parent it would split the
+    // spanning tree, and culling it would re-parent its children to nothing (a crash in
+    // SetBadFlag). Take the keyframe before it as the parent instead.
     if(KFcounter.empty())
+    {
+        unique_lock<mutex> lockCon(mMutexConnections);
+        if(mbFirstConnection && mnId!=mpMap->GetInitKFid() && mPrevKF && !mPrevKF->isBad() && mPrevKF != this)
+        {
+            mpParent = mPrevKF;
+            mpParent->AddChild(this);
+            mbFirstConnection = false;
+        }
         return;
+    }
 
     //If the counter is greater than threshold add connection
     //In case no keyframe counter is over threshold add the one with maximum counter
@@ -518,7 +530,8 @@ void KeyFrame::ChangeParent(KeyFrame *pKF)
     }
 
     mpParent = pKF;
-    pKF->AddChild(this);
+    if(pKF)  // NULL when the culled parent had no parent either
+        pKF->AddChild(this);
 }
 
 set<KeyFrame*> KeyFrame::GetChilds()
